@@ -7,6 +7,7 @@ import com.example.expensemanager.databinding.RowHomeAccountBinding
 import com.example.expensemanager.model.AccountDto
 
 class HomeAccountAdapter(
+    private val displayCurrency: String,
     private var items: List<AccountDto> = emptyList(),
     private val onClick: ((AccountDto) -> Unit)? = null,
 ) : RecyclerView.Adapter<HomeAccountAdapter.ViewHolder>() {
@@ -24,9 +25,9 @@ class HomeAccountAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
         holder.binding.accountName.text = item.name
-        holder.binding.accountBalance.text = money(item.currentBalance ?: item.openingBalance, item.currency)
+        holder.binding.accountBalance.text = money(item.currentBalance ?: item.openingBalance, displayCurrency)
         holder.binding.accountSub.text = if (item.type.equals("CREDIT_CARD", true)) {
-            "Available limit ${money(item.openingBalance, item.currency)}"
+            "Available limit ${money(item.openingBalance, displayCurrency)}"
         } else {
             item.type.replace('_', ' ')
         }

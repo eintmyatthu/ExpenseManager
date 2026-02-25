@@ -84,14 +84,21 @@ npm start
 
 ## 3) Configure Android API base URL
 
-In `app/build.gradle.kts`, confirm:
+`app/build.gradle.kts` now reads API URL from Gradle property `API_BASE_URL` (fallback: `http://10.0.2.2:3001/`).
 
-```kotlin
-buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3001/\"")
+Set URL in your project `local.properties`:
+
+```properties
+# Emulator
+API_BASE_URL=http://10.0.2.2:3001/
 ```
 
-Note:
-- `10.0.2.2` is required for Android emulator to access host machine localhost.
+For physical device, use your computer LAN IP instead of `10.0.2.2`:
+
+```properties
+# Physical device example
+API_BASE_URL=http://192.168.1.20:3001/
+```
 
 ## 4) Build and run Android app
 
@@ -122,6 +129,7 @@ Make sure your emulator/device appears as `device`.
 - Check backend is running on `PORT=3001`
 - Check Android `API_BASE_URL` matches backend port
 - Use `10.0.2.2` for emulator access
+- Use your computer LAN IP for physical device access
 
 ### Build succeeds but app not installing
 

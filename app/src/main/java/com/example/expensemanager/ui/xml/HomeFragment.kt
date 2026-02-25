@@ -58,7 +58,7 @@ class HomeFragment : Fragment() {
         repository = ExpenseRepository.getInstance(requireContext())
 
         val currency = repository.session().getPreferredCurrency()
-        accountsAdapter = HomeAccountAdapter(onClick = {
+        accountsAdapter = HomeAccountAdapter(displayCurrency = currency, onClick = {
             startActivity(Intent(requireContext(), AccountsActivity::class.java))
         })
         categoriesAdapter = HomeCategoryAdapter(currency)
@@ -139,7 +139,7 @@ class HomeFragment : Fragment() {
                     renderSelectedFilters()
                 }.onFailure {
                     accountsAdapter.submit(emptyList())
-                    Toast.makeText(requireContext(), "Failed to load accounts", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Failed to load accounts: ${it.message}", Toast.LENGTH_SHORT).show()
                 }
             }
         }

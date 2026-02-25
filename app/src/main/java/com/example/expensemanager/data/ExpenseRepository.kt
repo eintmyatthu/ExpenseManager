@@ -100,6 +100,22 @@ class ExpenseRepository private constructor(context: Context) {
         apiService.updateAccount(id, request).enqueue(resultCallback(callback))
     }
 
+    fun deleteAccount(id: Long, callback: (Result<Unit>) -> Unit) {
+        apiService.deleteAccount(id).enqueue(object : Callback<Unit> {
+            override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
+                if (response.isSuccessful) {
+                    callback(Result.success(Unit))
+                } else {
+                    callback(Result.failure(Exception("HTTP ${response.code()}")))
+                }
+            }
+
+            override fun onFailure(call: Call<Unit>, t: Throwable) {
+                callback(Result.failure(t))
+            }
+        })
+    }
+
     fun getCategories(kind: String? = null, callback: (Result<List<CategoryDto>>) -> Unit) {
         apiService.getCategories(kind).enqueue(resultCallback(callback))
     }

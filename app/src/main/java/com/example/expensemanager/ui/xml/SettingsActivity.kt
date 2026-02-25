@@ -82,18 +82,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun updateCurrencyLabel() {
         val current = repository.session().getPreferredCurrency()
-        binding.settingsCurrencySub.text = "$current(${currencySymbol(current)})"
-    }
-
-    private fun currencySymbol(code: String): String {
-        return when (code.uppercase()) {
-            "USD" -> "$"
-            "EUR" -> "€"
-            "THB" -> "฿"
-            "MMK" -> "Ks"
-            "SGD" -> "S$"
-            else -> code.uppercase()
-        }
+        binding.settingsCurrencySub.text = "$current(${currencySymbolFor(current)})"
     }
 
     private fun toast(message: String) {

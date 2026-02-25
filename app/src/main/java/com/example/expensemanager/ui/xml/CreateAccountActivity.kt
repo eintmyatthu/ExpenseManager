@@ -115,9 +115,14 @@ class CreateAccountActivity : AppCompatActivity() {
             shape = GradientDrawable.OVAL
             setColor(c)
         }
+        val softBg = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.argb(28, Color.red(c), Color.green(c), Color.blue(c)))
+        }
         binding.pickedColorPreview.background = bg
+        binding.pickedIconPreviewWrap.background = softBg
         binding.pickedIconPreview.setImageResource(iconResForKey(selectedIcon))
-        binding.pickedIconPreview.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
+        binding.pickedIconPreview.setColorFilter(c, PorterDuff.Mode.SRC_IN)
     }
 
     private fun renderAvailableBalance() {

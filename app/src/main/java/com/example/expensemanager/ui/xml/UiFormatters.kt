@@ -3,6 +3,7 @@ package com.example.expensemanager.ui.xml
 import java.text.DecimalFormat
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.util.Currency
 import java.util.Locale
 
 private val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
@@ -18,15 +19,10 @@ fun currentMonthKey(): String = YearMonth.now().toString()
 
 fun currentMonthLabel(): String = YearMonth.now().format(monthFormatter)
 
-private fun currencySymbol(currency: String): String {
-    return when (currency.uppercase()) {
-        "USD" -> "$"
-        "EUR" -> "€"
-        "THB" -> "฿"
-        "MMK" -> "Ks"
-        "SGD" -> "S$"
-        else -> currency.uppercase()
-    }
+fun currencySymbolFor(currency: String): String {
+    val code = currency.uppercase(Locale.ROOT)
+    return runCatching { Currency.getInstance(code).getSymbol(Locale.getDefault()) }
+        .getOrDefault(code)
 }
 
 fun money(value: Double, currency: String): String {
@@ -35,6 +31,6 @@ fun money(value: Double, currency: String): String {
     } else {
         moneyFormatterComma.format(value)
     }
-    val symbol = currencySymbol(currency)
+    val symbol = currencySymbolFor(currency)
     return if (MoneyFormatSettings.currencyPosition == "PREFIX") "$symbol$amount" else "$amount$symbol"
 }

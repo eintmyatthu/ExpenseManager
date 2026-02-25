@@ -206,12 +206,21 @@ function parseDateTime(dateValue, timeValue) {
 }
 
 async function ensureDefaultData(userId) {
+  const userPreferredCurrency = await pool.query(
+    `SELECT preferred_currency
+     FROM app_user
+     WHERE user_id = $1
+     LIMIT 1`,
+    [userId],
+  );
+  const preferredCurrency = normalizeCurrency(userPreferredCurrency.rows[0]?.preferred_currency);
+
   for (const account of DEFAULT_ACCOUNTS) {
     await pool.query(
       `INSERT INTO account (user_id, name, type, currency_code, color_hex, icon)
        VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (user_id, name) DO NOTHING`,
-      [userId, account.name, account.type, account.currencyCode, account.colorHex || null, account.icon || null],
+      [userId, account.name, account.type, preferredCurrency, account.colorHex || null, account.icon || null],
     );
   }
 
@@ -223,6 +232,36 @@ async function ensureDefaultData(userId) {
       [userId, category.name, category.kind, category.colorHex, category.icon],
     );
   }
+}
+
+async function backfillMissingAccountLinks(userId) {
+  // Legacy/manual rows may miss account_id; map them to a sensible account for balance calculation.
+  await pool.query(
+    `UPDATE transaction_item t
+     SET account_id = COALESCE(
+       (
+         SELECT a.account_id
+         FROM account a
+         WHERE a.user_id = t.user_id
+           AND a.is_active = TRUE
+           AND a.currency_code = t.currency_code
+         ORDER BY a.account_id ASC
+         LIMIT 1
+       ),
+       (
+         SELECT a.account_id
+         FROM account a
+         WHERE a.user_id = t.user_id
+           AND a.is_active = TRUE
+         ORDER BY a.account_id ASC
+         LIMIT 1
+       )
+     )
+     WHERE t.user_id = $1
+       AND t.type IN ('INCOME', 'EXPENSE')
+       AND t.account_id IS NULL`,
+    [userId],
+  );
 }
 
 function mapTransactionRow(row) {
@@ -799,6 +838,7 @@ app.get('/api/accounts', async (req, res) => {
     const userId = await resolveUserId(req);
     if (!userId) return res.status(401).json({ error: 'No user found' });
     await ensureDefaultData(userId);
+    await backfillMissingAccountLinks(userId);
 
     const q = await pool.query(
       `SELECT
@@ -912,6 +952,26 @@ app.patch('/api/accounts/:id', async (req, res) => {
     );
     if (!q.rows[0]) return res.status(404).json({ error: 'Account not found' });
     return res.json(q.rows[0]);
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
+  }
+});
+
+app.delete('/api/accounts/:id', async (req, res) => {
+  try {
+    const userId = await resolveUserId(req);
+    if (!userId) return res.status(401).json({ error: 'No user found' });
+
+    const q = await pool.query(
+      `UPDATE account
+       SET is_active = FALSE
+       WHERE account_id = $1 AND user_id = $2 AND is_active = TRUE
+       RETURNING account_id`,
+      [Number(req.params.id), userId],
+    );
+
+    if (!q.rows[0]) return res.status(404).json({ error: 'Account not found' });
+    return res.status(204).send();
   } catch (e) {
     return res.status(500).json({ error: e.message });
   }

@@ -12,6 +12,8 @@ import com.example.expensemanager.databinding.ActivityCurrencySettingsBinding
 import com.example.expensemanager.databinding.BottomSheetCurrencyPickerBinding
 import com.example.expensemanager.model.UpdateProfileRequest
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.util.Currency
+import java.util.Locale
 
 class CurrencySettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCurrencySettingsBinding
@@ -21,18 +23,7 @@ class CurrencySettingsActivity : AppCompatActivity() {
     private var selectedPosition: String = "SUFFIX"
     private var selectedNumberStyle: String = "COMMA"
 
-    private val currencyOptions = listOf(
-        CurrencyOption("Afghanistan", "AFN", "Af", "Afghan Afghani"),
-        CurrencyOption("Albania", "ALL", "ALL", "Albanian Lek"),
-        CurrencyOption("Algeria", "DZD", "DA", "Algerian Dinar"),
-        CurrencyOption("American Samoa", "USD", "$", "US Dollar"),
-        CurrencyOption("Andorra", "EUR", "€", "Euro"),
-        CurrencyOption("Myanmar", "MMK", "Ks", "Kyat"),
-        CurrencyOption("Thailand", "THB", "฿", "Thai Baht"),
-        CurrencyOption("Singapore", "SGD", "S$", "Singapore Dollar"),
-        CurrencyOption("United States", "USD", "$", "US Dollar"),
-        CurrencyOption("Germany", "EUR", "€", "Euro"),
-    )
+    private val currencyOptions by lazy { buildCurrencyOptions() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +65,10 @@ class CurrencySettingsActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 val query = s?.toString()?.trim().orEmpty().lowercase()
                 val filtered = if (query.isBlank()) currencyOptions else currencyOptions.filter {
-                    it.country.lowercase().contains(query) || it.code.lowercase().contains(query) || it.name.lowercase().contains(query)
+                    it.country.lowercase().contains(query) ||
+                        it.code.lowercase().contains(query) ||
+                        it.name.lowercase().contains(query) ||
+                        it.symbol.lowercase().contains(query)
                 }
                 adapter.submit(filtered)
             }
@@ -112,7 +106,7 @@ class CurrencySettingsActivity : AppCompatActivity() {
     }
 
     private fun renderUi() {
-        binding.currencyValue.text = "${selectedCurrency}(${currencySymbol(selectedCurrency)})"
+        binding.currencyValue.text = "${selectedCurrency}(${currencySymbolFor(selectedCurrency)})"
 
         updateCardSelection(binding.currencyPrefixCard, binding.currencyPrefixCheck, selectedPosition == "PREFIX")
         updateCardSelection(binding.currencySuffixCard, binding.currencySuffixCheck, selectedPosition == "SUFFIX")
@@ -120,15 +114,30 @@ class CurrencySettingsActivity : AppCompatActivity() {
         updateCardSelection(binding.currencyCommaCard, binding.currencyCommaCheck, selectedNumberStyle == "COMMA")
     }
 
-    private fun currencySymbol(code: String): String {
-        return when (code.uppercase()) {
-            "USD" -> "$"
-            "EUR" -> "€"
-            "THB" -> "฿"
-            "MMK" -> "Ks"
-            "SGD" -> "S$"
-            else -> code.uppercase()
+    private fun buildCurrencyOptions(): List<CurrencyOption> {
+        val displayLocale = Locale.getDefault()
+        val countryByCurrencyCode = mutableMapOf<String, String>()
+
+        Locale.getAvailableLocales().forEach { locale ->
+            if (locale.country.isBlank()) return@forEach
+            val currency = runCatching { Currency.getInstance(locale) }.getOrNull() ?: return@forEach
+            countryByCurrencyCode.putIfAbsent(
+                currency.currencyCode,
+                Locale("", locale.country).getDisplayCountry(displayLocale).ifBlank { locale.country },
+            )
         }
+
+        return Currency.getAvailableCurrencies()
+            .map { currency ->
+                val code = currency.currencyCode
+                CurrencyOption(
+                    country = countryByCurrencyCode[code] ?: "International",
+                    code = code,
+                    symbol = runCatching { currency.getSymbol(displayLocale) }.getOrDefault(code),
+                    name = runCatching { currency.getDisplayName(displayLocale) }.getOrDefault(code),
+                )
+            }
+            .sortedBy { it.code }
     }
 
     private fun updateCardSelection(

@@ -72,6 +72,9 @@ interface ApiService {
     @PATCH("api/accounts/{id}")
     fun updateAccount(@Path("id") id: Long, @Body request: UpdateAccountRequest): Call<AccountDto>
 
+    @DELETE("api/accounts/{id}")
+    fun deleteAccount(@Path("id") id: Long): Call<Unit>
+
     @GET("api/categories")
     fun getCategories(@Query("kind") kind: String? = null): Call<List<CategoryDto>>
 
