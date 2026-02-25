@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scopeCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="#F7F9FC"
+    app:cardCornerRadius="14dp"
+    app:strokeColor="#CFD8E5"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="14dp">
+
+        <ImageView
+            android:id="@+id/scopeIcon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/circle_green_bg"
+            android:padding="10dp"
+            android:src="@drawable/outline_account_balance_wallet_24"
+            app:tint="@android:color/white" />
+
+        <TextView
+            android:id="@+id/scopeName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:textColor="#1F2937"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/scopeAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#2A9A43"
+            android:textSize="16sp" />
+
+        <ImageView
+            android:id="@+id/scopeCheck"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/filter_badge_bg"
+            android:padding="5dp"
+            android:src="@drawable/baseline_check_24"
+            app:tint="@android:color/white" />
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
